@@ -1,0 +1,67 @@
+Statement 1: Conversational BI Agent
+"I have 6 CSV files that represent a real e-commerce database. I want to ask questions in plain
+English and get charts, tables, and insights. Some of my questions will require joining multiple
+tables and reasoning across dimensions."
+Context
+Business analysts spend hours writing SQL, building Excel pivots, and manually creating charts.
+An AI-powered BI agent should accept natural language queries, determine which tables and
+joins are needed, generate the correct query, execute it, and return a visualization or structured
+answer. The hard part is not single-table lookups — it is multi-step reasoning: queries that
+require intermediate results, correlations across dimensions, and dynamic chart selection.
+Data Source
+Dataset: Instacart Market Basket Analysis Dataset
+Source: /home/logicrays/Desktop/botpress/learn-machine-learning/dataset-csv
+Alt Source: /home/logicrays/Desktop/botpress/learn-machine-learning/dataset-csv
+License: Open source, released by Instacart for research and non-commercial
+use Size: ~3.4 million orders from 200,000+ users across 6 interrelated CSV files
+Tables Included
+CSV FileDescription
+orders.csvCore order table: order_id, user_id, eval_set,
+order_number, day of week, hour of day, days since
+prior order (~3.4M rows)
+order_products__prior.csvProducts in prior orders: order_id,
+product_id, add_to_cart_order, reordered
+flag (~32M rows)
+order_products__train.csvProducts in training orders: same schema as prior
+(~1.4M rows)
+products.csvProduct catalog: product_id, product_name,
+aisle_id, department_id (~50K products)
+aisles.csvAisle lookup: aisle_id, aisle name (134 aisles)
+departments.csvDepartment lookup: department_id, department name
+(21 departments)
+
+Why This Dataset Is Non-Trivial
+• Scale: order_products__prior alone has ~32 million rows. Naive pandas operations will
+choke. Candidates must think about memory and query strategy.
+• Split data: Products are split across prior and train sets. Candidates must understand the
+eval_set column and decide how to handle this partition for a BI tool (not a prediction
+task).
+• Three-level product hierarchy: product → aisle → department. Queries like 'top
+departments by reorder rate' require multi-table joins through this hierarchy. • Temporal
+reasoning: days_since_prior_order enables purchase frequency analysis, but it is a relative
+measure (days between orders), not an absolute timestamp. Reconstructing user timelines
+requires cumulative logic.
+• Reorder behavior: The 'reordered' flag enables basket affinity and habit analysis —
+queries like 'what products are most commonly reordered together?' require set
+operations across orders.
+• NaN handling: First orders have NaN for days_since_prior_order. Careless handling
+silently corrupts temporal analyses.
+Requirements
+Minimum Viable (Must Have)
+• Load all 6 CSVs and establish correct relationships (in-memory DB, SQLite, DuckDB, or
+pandas).
+• Accept natural language questions and generate correct SQL or equivalent queries. •
+Return results as tables and/or charts (bar, line, pie at minimum).
+• Handle at least 3-table joins correctly (e.g., order_products + products + departments).
+Stretch Goals (Differentiation)
+• Multi-step reasoning: 'Show me which aisles have the highest reorder rate and how that
+correlates with average basket position.'
+• Automatic chart type selection based on query semantics (categorical vs. distribution vs.
+time-series).
+• Conversational memory: follow-up questions referencing prior results ('now filter that to
+only organic products').
+• Error recovery: when a generated query fails, the system retries with a corrected
+approach.
+• Scale handling: demonstrate that your system can handle the 32M-row prior orders table
+without crashing or timing out.
+
